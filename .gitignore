@@ -1,0 +1,23 @@
+# Python & CadQuery
+__pycache__/
+*.py[cod]
+*.log
+
+# Large local hardware reference downloads & temp frames
+cad/ref_models/polar_coaster/
+cad/output/stl/_HW_*.stl
+cad/output/stl/_tmp_*
+cad/output/_sim_frames/
+
+# PlatformIO build artifacts & caches
+firmware/.pio/
+firmware/.vscode/.browse.c_cpp.db*
+
+# KiCad lock / backup / auto-save files
+pcb/*-backups/
+pcb/*.lck
+pcb/*~
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,22 @@
+Subsystem,Part,Qty,Unit_INR,Total_INR,Notes,Vendor_Link
+MCU,ESP32-S3-DevKitC-1 N8R16 (8MB Flash / 16MB PSRAM),1,0,0,Owned,
+Steppers,17HS4401 NEMA 17 40mm Stepper Motor,3,615,1845,Theta + Sand_r + Pen_r,https://robocraze.com/products/17hs4401-nema17-stepper-motor-40mm
+Drivers,TMC2208 Stepper Driver Module w/ Heatsink,3,250,750,StealthChop2 single-wire UART,https://robu.in/product/tmc2208-stepper-motor-driver-module/
+Z-Servo,MG90S / ACEBOTT MG90 Metal Gear Micro Servo,1,289,289,Drives spiral cam pen lift,https://robu.in/product/acebott-mg90-metal-gear-micro-servo-motor-180-degrees-compatible-with-esp32-arduino/
+Linear_Sand,EasyMech 300mm 20x20 V-Slot Aluminum Profile,1,189,189,Non-magnetic radial rail under dish,https://robu.in/product/easymech-300-mm-20x20-4-v-slot-aluminium-extrusion-profile-silver/
+Linear_Sand,OpenBuilds POM V-Wheel w/ 625ZZ Bearings,4,69,276,2 concentric + 2 M5 eccentric spacers,https://robu.in/product/cnc-openbuilds-v-groove-passive-wheel-pulley/
+Linear_Pen,320mm x 8mm Chrome Plated Smooth Rod,2,209,418,Overhead pen bridge rails,https://robu.in/product/320-mm-long-chrome-plated-smooth-rod-diameter-8-mm/
+Linear_Pen,LM8UU 8mm Linear Ball Bearing,4,44,176,Pen carriage guide bearings,https://robu.in/product/lm8uu-8-mm-linear-bearings-linear-motion-bearing/
+Bearings,608ZZ Ball Bearing (Pack of 4),3,135,405,8 used (2 coaxial + 3 center + 3 rim),https://robocraze.com/products/radial-ball-bearing-608zz-for-3d-printer-pack-of-4
+Pulleys,GT2 6mm 16T 5mm Bore Timing Pulley,3,116,348,Motor drive pulleys,https://robu.in/product/gt2-6mm-belt-width-16-aluminium-timing-pulley/
+Pulleys,GT2 6mm 20T 5mm/8mm Timing Pulleys,3,56,168,Center 20T 8mm + 2x end idlers,https://robu.in/product/gt2-6mm-belt-width-20-teeth-5mm-bore-timing-pulley/
+Pulleys,GT2 6mm 60T 8mm Bore Aluminum Pulley,1,179,179,Coaxial r drive hub,https://robu.in/product/gt2-6mm-belt-width-60-teeth-8mm-bore-aluminium-timing-pulley/
+Belts,GT2 200mm Closed-Loop 6mm Belt,2,57,114,Coaxial 16T->60T drives,https://robu.in/product/gt2-timing-belt-200mm-width-6mm-closed-loop-rubber-belt-3d-printer/
+Belts,GT2 610mm Closed-Loop 6mm Belt,2,125,250,Sand r + Pen r carriages,https://robu.in/product/gt2-timing-belt-610mm-width-6mm-closed-loop-rubber-belt-for-3d-printer/
+Power,24V 5A SMPS Power Supply,1,729,729,Primary motor supply (ORed w/ PD),https://robocraze.com/products/24v-5a-smps-power-supply
+Power,USB-C PD/QC 5-20V Decoy Trigger Module,1,109,109,Portable 20V USB-C input option,https://robu.in/product/pd-qc-afc-fast-charge-decoy-trigger/
+Power,Mini MP1584 3A Buck Converter,1,49,49,Steps 20-24V down to 5V logic/servo,https://robu.in/product/mini-mp1584-dc-dc-3a-adjustable-buck-module-india/
+Sensors,A3144 Hall Effect Magnetic Sensor Module,3,29,87,Theta + Sand r + Pen r homing,https://robu.in/product/hall-magnetic-sensor-module/
+LEDs,WS2812B RGB Addressable LED Set,1,179,179,Sand-rim lighting,https://robu.in/product/ws2812b-rgb-addressable-led-module/
+PCB,Custom 2-Layer 112x74mm Bare Carrier PCB + Berg/JST Headers,1,1250,1250,Estimated Robu PCB + THT passives,
+Hardware,N52 15x5mm Magnets + 6-8mm Steel Ball + 2mm Acrylic Disc + M3/M5 Fasteners + PETG,1,850,850,Local / hardware store,
