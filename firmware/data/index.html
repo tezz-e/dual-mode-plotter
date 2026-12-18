@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Polar Plotter</title>
+<style>
+  :root {
+    --bg: #0f1217;
+    --panel: #171b23;
+    --card: #1e2430;
+    --border: #2c3445;
+    --text: #eef1f7;
+    --muted: #8b95a7;
+    --accent: #e89b3c;
+    --accent2: #3cc896;
+    --danger: #e25555;
+    --blue: #5294ff;
+  }
+  * { box-sizing: border-box; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 10px;
+  }
+  .brand { font-weight: 700; font-size: 16px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
+  .pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+  }
+  .pill.sand { border-color: var(--accent); color: var(--accent); }
+  .pill.plotter { border-color: var(--accent2); color: var(--accent2); }
+  .pill.ok { border-color: var(--accent2); color: var(--accent2); }
+  .pill.warn { border-color: var(--danger); color: var(--danger); }
+
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 8px 13px; border-radius: 8px; font-weight: 600; font-size: 13px; transition: 0.15s;
+  }
+  button:hover { border-color: var(--muted); transform: translateY(-1px); }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  button.green { background: var(--accent2); color: #111; border-color: var(--accent2); }
+  button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .layout {
+    display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 16px;
+    padding: 16px; max-width: 1320px; margin: 0 auto;
+  }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+  }
+  .canvas-wrap { position: relative; width: 100%; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; }
+  canvas { width: 100%; height: 100%; border-radius: 12px; background: #0b0d11; border: 1px solid var(--border); }
+
+  .telemetry-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+  }
+  .metric { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+  .metric small { display: block; color: var(--muted); font-size: 11px; }
+  .metric strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+
+  .progress-bar { height: 7px; border-radius: 99px; background: var(--card); margin-top: 12px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.2s; }
+
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .field label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+  input, select {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 10px; font-size: 13px;
+  }
+  input[type="range"] { padding: 0; accent-color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .job-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card); border: 1px solid var(--border); padding: 9px 12px; border-radius: 9px; margin-bottom: 8px;
+  }
+  .jog-pad {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 280px; margin: 10px 0;
+  }
+  .status-leds { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .led-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; background: #444; }
+  .led-dot.on { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: var(--card); border: 1px solid var(--accent);
+    padding: 10px 14px; border-radius: 9px; display: none; z-index: 99; box-shadow: 0 8px 24px #0008;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>Polar Plotter</span>
+    <span id="badgeMode" class="pill sand">SAND</span>
+    <span id="badgeState" class="pill">IDLE</span>
+    <span id="badgeDock" class="pill">DOCK: --</span>
+  </div>
+  <div class="top-actions">
+    <button onclick="switchMode('sand')">Sand Mode</button>
+    <button onclick="switchMode('plotter')">Plotter Mode</button>
+    <button class="green" onclick="api('/api/home', {axis:'all'})">Home All</button>
+    <button id="btnPause" onclick="togglePause()">Pause</button>
+    <button class="danger" onclick="api('/api/stop')">STOP</button>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="panel">
+    <div class="canvas-wrap">
+      <canvas id="polarCanvas" width="760" height="760"></canvas>
+    </div>
+    <div class="progress-bar"><div id="progFill" class="progress-fill"></div></div>
+    <div class="telemetry-grid">
+      <div class="metric"><small>Theta</small><strong id="mTheta">0.0&deg;</strong></div>
+      <div class="metric"><small>Radius r</small><strong id="mR">0.0 mm</strong></div>
+      <div class="metric"><small>Servo Z / Gate</small><strong id="mServo">160&deg; OFF</strong></div>
+      <div class="metric"><small>Active Job</small><strong id="mFile">-</strong></div>
+      <div class="metric"><small>Progress</small><strong id="mProg">0%</strong></div>
+      <div class="metric"><small>LittleFS Free</small><strong id="mFs">-- KB</strong></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('studio', this)">Art Studio</button>
+      <button class="tab-btn" onclick="showTab('queue', this)">Jobs (LittleFS)</button>
+      <button class="tab-btn" onclick="showTab('manual', this)">Manual &amp; Tune</button>
+      <button class="tab-btn" onclick="showTab('setup', this)">LEDs &amp; Setup</button>
+    </div>
+
+    <div id="tab-studio" class="tab-pane active">
+      <div class="grid2">
+        <div class="field">
+          <label>Pattern Generator</label>
+          <select id="genKind" onchange="generatePreview()">
+            <option value="rose">Polar Rose</option>
+            <option value="poly">Polygon Spiral</option>
+            <option value="tree">Coaster Tree Rings</option>
+            <option value="lissajous">Lissajous</option>
+            <option value="spiral">Fermat Spiral (Erase)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Target Radius (mm) <span id="lblR">100</span></label>
+          <input id="genRadius" type="range" min="25" max="102" value="100" oninput="lblR.textContent=this.value; generatePreview()">
+        </div>
+        <div class="field">
+          <label>Petals / Sides / Freq <span id="lblP1">5</span></label>
+          <input id="genP1" type="range" min="2" max="18" value="5" oninput="lblP1.textContent=this.value; generatePreview()">
+        </div>
+        <div class="field">
+          <label>Loops / Rings <span id="lblP2">24</span></label>
+          <input id="genP2" type="range" min="4" max="60" value="24" oninput="lblP2.textContent=this.value; generatePreview()">
+        </div>
+        <div class="field">
+          <label>Twist / Wobble <span id="lblP3">35</span></label>
+          <input id="genP3" type="range" min="0" max="100" value="35" oninput="lblP3.textContent=this.value; generatePreview()">
+        </div>
+        <div class="field">
+          <label>Pen Pressure % (Plotter) <span id="lblPress">50</span></label>
+          <input id="genPress" type="range" min="0" max="100" value="50" oninput="lblPress.textContent=this.value">
+        </div>
+      </div>
+
+      <div class="row" style="margin: 8px 0 14px;">
+        <input id="genName" value="custom_art.thr" style="flex:1; min-width:150px;">
+        <button class="primary" onclick="uploadGenerated(false)">Save to LittleFS</button>
+        <button class="green" onclick="uploadGenerated(true)">Save &amp; Run</button>
+      </div>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;">
+      <div class="field">
+        <label>Import SVG (.thr)</label>
+        <div class="row">
+          <input type="file" id="svgInput" accept=".svg" onchange="importSvgFile(this)">
+          <button onclick="generatePreview()">Reset to Generator</button>
+        </div>
+      </div>
+      <small id="statGenerated" style="color:var(--muted);">Ready: 0 segments</small>
+    </div>
+
+    <div id="tab-queue" class="tab-pane">
+      <div class="row" style="margin-bottom: 12px;">
+        <button class="primary" onclick="api('/api/erase?inward=1')">Erase Sand (Spiral In)</button>
+        <button onclick="api('/api/erase?inward=0')">Erase Sand (Spiral Out)</button>
+        <input type="file" id="thrUpload" accept=".thr" onchange="uploadRawThr(this)">
+        <button onclick="refreshJobs()">Refresh</button>
+      </div>
+      <div id="jobList">Loading...</div>
+    </div>
+
+    <div id="tab-manual" class="tab-pane">
+      <div class="status-leds">
+        <span class="pill"><span id="dotHTh" class="led-dot"></span>Hall &theta;</span>
+        <span class="pill"><span id="dotHSr" class="led-dot"></span>Hall Sand-r</span>
+        <span class="pill"><span id="dotHPr" class="led-dot"></span>Hall Pen-r</span>
+        <span class="pill"><span id="dotTmc0" class="led-dot"></span>M1 TMC</span>
+        <span class="pill"><span id="dotTmc1" class="led-dot"></span>M2 TMC</span>
+        <span class="pill"><span id="dotTmc2" class="led-dot"></span>M3 TMC</span>
+      </div>
+
+      <div class="grid2" style="margin-top:10px;">
+        <div>
+          <strong>Polar Jog</strong>
+          <div class="jog-pad">
+            <button onclick="jog(-15,0)">-15&deg;</button>
+            <button onclick="jog(0, 10)">+10 mm</button>
+            <button onclick="jog(15,0)">+15&deg;</button>
+            <button onclick="jog(-5,0)">-5&deg;</button>
+            <button class="primary" onclick="jogAbsZero()">(0, 0)</button>
+            <button onclick="jog(5,0)">+5&deg;</button>
+            <button onclick="jog(0,-2)">-2 mm</button>
+            <button onclick="jog(0,-10)">-10 mm</button>
+            <button onclick="jog(0, 2)">+2 mm</button>
+          </div>
+          <div class="row">
+            <button onclick="api('/api/home',{axis:'theta'})">Home &theta;</button>
+            <button onclick="api('/api/home',{axis:'sand_r'})">Home Sand-r</button>
+            <button onclick="api('/api/home',{axis:'pen_r'})">Home Pen-r</button>
+          </div>
+        </div>
+
+        <div>
+          <strong>Z-Servo &amp; Pen Pressure</strong>
+          <div class="row" style="margin:10px 0;">
+            <button class="green" onclick="api('/api/jog',{penUp:true})">Pen UP</button>
+            <button class="primary" onclick="api('/api/jog',{penDown:true, pressure:+testPress.value})">Pen DOWN</button>
+          </div>
+          <div class="field">
+            <label>Test Pressure % <span id="lblTestPress">50</span></label>
+            <input id="testPress" type="range" min="0" max="100" value="50" oninput="lblTestPress.textContent=this.value">
+          </div>
+          <div class="field">
+            <label>Feed Rate (mm/s) <span id="lblFeed">35</span></label>
+            <input id="cfgFeed" type="range" min="5" max="70" value="35"
+              oninput="lblFeed.textContent=this.value"
+              onchange="api('/api/settings',{feedMmS:+this.value})">
+          </div>
+          <label class="row" style="font-size:12px; color:var(--muted);">
+            <input type="checkbox" id="chkUndock" onchange="api('/api/settings',{allowUndocked:this.checked})">
+            Bench test override (ignore missing Dock Switch)
+          </label>
+        </div>
+      </div>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;">
+      <div class="grid2">
+        <div class="field">
+          <label>TMC2208 Run Current (mA) <span id="lblIRun">900</span></label>
+          <input id="cfgIRun" type="range" min="300" max="1400" step="50" value="900" oninput="lblIRun.textContent=this.value">
+        </div>
+        <div class="field">
+          <label>TMC2208 Hold Current (mA) <span id="lblIHold">250</span></label>
+          <input id="cfgIHold" type="range" min="100" max="700" step="25" value="250" oninput="lblIHold.textContent=this.value">
+        </div>
+      </div>
+      <button onclick="api('/api/settings',{tmcRunMa:+cfgIRun.value, tmcHoldMa:+cfgIHold.value})">Apply &amp; Save Motor Current</button>
+    </div>
+
+    <div id="tab-setup" class="tab-pane">
+      <div class="grid2">
+        <div class="field">
+          <label>WS2812B Rim Mode</label>
+          <select id="ledMode" onchange="saveLeds()">
+            <option value="0">Warm Gallery Glow</option>
+            <option value="1">Breathing Ambient</option>
+            <option value="2">Job Progress Sweep</option>
+            <option value="3">Rainbow Prism</option>
+            <option value="4">Solid Color</option>
+            <option value="5">Off</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Rim LED Color</label>
+          <input id="ledCol" type="color" value="#ffe6b0" onchange="saveLeds()">
+        </div>
+        <div class="field">
+          <label>Brightness <span id="lblBri">90</span></label>
+          <input id="ledBri" type="range" min="0" max="255" value="90" oninput="lblBri.textContent=this.value" onchange="saveLeds()">
+        </div>
+        <div class="field">
+          <label>Device IP / I2C Probe</label>
+          <input id="lblNet" readonly value="--">
+        </div>
+      </div>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;">
+      <strong>Wi-Fi (optional, defaults to PolarPlotter-AP)</strong>
+      <div class="grid2" style="margin-top:8px;">
+        <div class="field"><label>SSID</label><input id="wifiSsid" placeholder="Home Wi-Fi"></div>
+        <div class="field"><label>Password</label><input id="wifiPass" type="password" placeholder="Password"></div>
+      </div>
+      <button onclick="saveWifi()">Save Wi-Fi (Reboot to Apply)</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let previewPoints = []; // {th, rho, penDown}
+let liveStatus = { mode: 'sand', state: 'idle', thetaRad: 0, rMm: 0, maxRadiusMm: 100 };
+let ws;
+
+function toast(msg, err = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = err ? 'var(--danger)' : 'var(--accent2)';
+  t.style.display = 'block';
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.style.display = 'none', 3200);
+}
+
+async function api(url, body = null, method = 'POST') {
+  try {
+    const opt = { method: body || method === 'POST' ? method : 'GET' };
+    if (body) { opt.headers = {'Content-Type':'application/json'}; opt.body = JSON.stringify(body); }
+    const res = await fetch(url, opt);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) toast(data.error || ('HTTP ' + res.status), true);
+    return data;
+  } catch (e) { toast('Network error: ' + e, true); }
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'queue') refreshJobs();
+}
+
+function switchMode(m) {
+  api('/api/settings', { mode: m });
+  if (m === 'plotter') document.getElementById('genRadius').value = 44;
+  else document.getElementById('genRadius').value = 100;
+  document.getElementById('lblR').textContent = document.getElementById('genRadius').value;
+}
+
+function togglePause() {
+  api(liveStatus.state === 'paused' ? '/api/resume' : '/api/pause');
+}
+
+function jog(dTh, dR) { api('/api/jog', { theta: dTh, r: dR, relative: true }); }
+function jogAbsZero() { api('/api/jog', { theta: 0, r: 0, relative: false }); }
+
+function saveLeds() {
+  const hex = parseInt(document.getElementById('ledCol').value.slice(1), 16);
+  api('/api/settings', {
+    ledMode: +document.getElementById('ledMode').value,
+    ledColor: hex,
+    ledBrightness: +document.getElementById('ledBri').value
+  });
+}
+
+function saveWifi() {
+  api('/api/settings', {
+    wifiSsid: document.getElementById('wifiSsid').value,
+    wifiPass: document.getElementById('wifiPass').value
+  }).then(() => toast('Wi-Fi saved! Power-cycle or reset ESP32-S3 to connect.'));
+}
+
+function appendPolarProtected(out, th, rho, penDown) {
+  const prev = out.length ? out[out.length - 1] : null;
+  if (prev) {
+    let dTh = th - prev.th;
+    while (dTh > Math.PI)  { th -= 2 * Math.PI; dTh -= 2 * Math.PI; }
+    while (dTh < -Math.PI) { th += 2 * Math.PI; dTh += 2 * Math.PI; }
+    if (prev.rho < 0.015 && rho < 0.015 && Math.abs(dTh) > 0.5) {
+      th = prev.th;
+    }
+  }
+  out.push({ th, rho: Math.max(0, Math.min(1, rho)), penDown });
+}
+
+function generatePreview() {
+  const kind  = document.getElementById('genKind').value;
+  const p1    = +document.getElementById('genP1').value;
+  const loops = +document.getElementById('genP2').value;
+  const p3    = +document.getElementById('genP3').value;
+  const pts   = [];
+
+  if (kind === 'rose') {
+    const N = loops * 90;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const th = u * Math.PI * 2 * loops;
+      const wave = 0.25 + 0.72 * Math.abs(Math.sin(0.5 * p1 * (th + u * (p3 / 25))));
+      const rho = wave * (0.2 + 0.8 * Math.sin(u * Math.PI));
+      appendPolarProtected(pts, th, rho, true);
+    }
+  } else if (kind === 'poly') {
+    const sides = Math.max(3, p1);
+    const stepsPerSide = 8;
+    for (let l = 0; l < loops; l++) {
+      const scale = 0.12 + 0.86 * (l / Math.max(1, loops - 1));
+      const rot = (l * p3 * 0.015);
+      for (let s = 0; s < sides; s++) {
+        const a0 = (s * 2 * Math.PI) / sides + rot;
+        const a1 = ((s + 1) * 2 * Math.PI) / sides + rot;
+        const x0 = Math.cos(a0) * scale, y0 = Math.sin(a0) * scale;
+        const x1 = Math.cos(a1) * scale, y1 = Math.sin(a1) * scale;
+        for (let k = 0; k < stepsPerSide; k++) {
+          const t = k / stepsPerSide;
+          const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+          appendPolarProtected(pts, Math.atan2(y, x), Math.hypot(x, y), true);
+        }
+      }
+    }
+  } else if (kind === 'tree') {
+    const rings = loops;
+    for (let r = 1; r <= rings; r++) {
+      const baseRho = r / rings;
+      const N = 120;
+      for (let i = 0; i <= N; i++) {
+        const th = (i / N) * 2 * Math.PI;
+        const wob = (p3 / 1000.0) * Math.sin(p1 * th + r * 0.7) * baseRho;
+        appendPolarProtected(pts, th + (r - 1) * 2 * Math.PI, Math.min(0.98, Math.max(0.03, baseRho + wob)), true);
+      }
+    }
+  } else if (kind === 'lissajous') {
+    const N = loops * 80;
+    const fx = p1, fy = p1 + 1, ph = (p3 / 100) * Math.PI;
+    for (let i = 0; i <= N; i++) {
+      const t = (i / N) * 2 * Math.PI * (loops * 0.25);
+      const decay = 0.25 + 0.72 * (1 - i / N);
+      const x = decay * Math.sin(fx * t + ph);
+      const y = decay * Math.sin(fy * t);
+      appendPolarProtected(pts, Math.atan2(y, x), Math.hypot(x, y), true);
+    }
+  } else if (kind === 'spiral') {
+    const N = loops * 64;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      appendPolarProtected(pts, u * Math.PI * 2 * loops, 1.0 - u, true);
+    }
+  }
+
+  previewPoints = pts;
+  document.getElementById('statGenerated').textContent = `Ready: ${pts.length} polar points`;
+  drawPolarCanvas();
+}
+
+function importSvgFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(reader.result, 'image/svg+xml');
+    const svg = doc.querySelector('svg');
+    if (!svg) return toast('Invalid SVG file', true);
+
+    svg.style.position = 'fixed'; svg.style.left = '-9999px'; svg.style.visibility = 'hidden';
+    document.body.appendChild(svg);
+
+    const shapes = svg.querySelectorAll('path, circle, rect, ellipse, polygon, polyline');
+    const rawPolys = [];
+    let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+
+    shapes.forEach(el => {
+      if (typeof el.getTotalLength !== 'function') return;
+      const total = el.getTotalLength();
+      if (!(total > 0.1)) return;
+      const step = Math.max(total / 1500, 0.5);
+      const poly = [];
+      for (let d = 0; d <= total; d += step) {
+        const pt = el.getPointAtLength(d);
+        poly.push([pt.x, pt.y]);
+        if (pt.x < minX) minX = pt.x; if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y; if (pt.y > maxY) maxY = pt.y;
+      }
+      const endPt = el.getPointAtLength(total);
+      poly.push([endPt.x, endPt.y]);
+      rawPolys.push(poly);
+    });
+    document.body.removeChild(svg);
+
+    if (!rawPolys.length) return toast('No vector paths found in SVG', true);
+    const cx = 0.5 * (minX + maxX), cy = 0.5 * (minY + maxY);
+    let maxRad = 0.001;
+    rawPolys.forEach(poly => poly.forEach(([x, y]) => {
+      const r = Math.hypot(x - cx, y - cy);
+      if (r > maxRad) maxRad = r;
+    }));
+
+    const targetR = +document.getElementById('genRadius').value;
+    const pts = [];
+    rawPolys.forEach(poly => {
+      const normPoly = [];
+      for (let i = 0; i < poly.length; i++) {
+        const nx = (poly[i][0] - cx) / maxRad;
+        const ny = -(poly[i][1] - cy) / maxRad;
+        if (i === 0) {
+          normPoly.push([nx, ny]);
+        } else {
+          const [px, py] = normPoly[normPoly.length - 1];
+          const distMm = Math.hypot(nx - px, ny - py) * targetR;
+          const sub = Math.max(1, Math.ceil(distMm / 0.4));
+          for (let k = 1; k <= sub; k++) {
+            const u = k / sub;
+            normPoly.push([px + (nx - px) * u, py + (ny - py) * u]);
+          }
+        }
+      }
+      normPoly.forEach(([x, y], idx) => {
+        appendPolarProtected(pts, Math.atan2(y, x), Math.min(1, Math.hypot(x, y)), idx > 0);
+      });
+    });
+
+    previewPoints = pts;
+    document.getElementById('genName').value = file.name.replace(/\.svg$/i, '.thr');
+    document.getElementById('statGenerated').textContent = `SVG converted: ${pts.length} pts (~0.4 mm pitch, ${rawPolys.length} strokes)`;
+    drawPolarCanvas();
+  };
+  reader.readAsText(file);
+}
+
+function buildThrText() {
+  const press = +document.getElementById('genPress').value;
+  const lines = ['# Polar Plotter track'];
+  let wasDown = false;
+  for (const p of previewPoints) {
+    if (!p.penDown && wasDown) { lines.push('# PEN UP'); wasDown = false; }
+    lines.push(`${p.th.toFixed(5)} ${p.rho.toFixed(5)}`);
+    if (p.penDown && !wasDown) { lines.push(`# PEN DOWN ${press}`); wasDown = true; }
+  }
+  lines.push('# PEN UP');
+  return lines.join('\n') + '\n';
+}
+
+async function uploadGenerated(andRun) {
+  if (!previewPoints.length) generatePreview();
+  let fname = document.getElementById('genName').value.trim() || 'art.thr';
+  if (!fname.endsWith('.thr')) fname += '.thr';
+  const fd = new FormData();
+  fd.append('file', new Blob([buildThrText()], { type: 'text/plain' }), fname);
+  const res = await fetch('/api/upload', { method: 'POST', body: fd });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return toast(data.error || 'Upload failed', true);
+  toast('Saved ' + fname + ' to LittleFS');
+  if (andRun) {
+    api('/api/run', {
+      file: fname,
+      mode: liveStatus.mode || 'sand',
+      maxRadius: +document.getElementById('genRadius').value,
+      feedMmS: +document.getElementById('cfgFeed').value
+    });
+  }
+}
+
+async function uploadRawThr(input) {
+  const f = input.files[0];
+  if (!f) return;
+  const fd = new FormData();
+  fd.append('file', f, f.name);
+  const res = await fetch('/api/upload', { method: 'POST', body: fd });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return toast(data.error || 'Upload blocked', true);
+  toast('Uploaded ' + f.name);
+  refreshJobs();
+}
+
+async function refreshJobs() {
+  const res = await fetch('/api/jobs');
+  const data = await res.json();
+  const box = document.getElementById('jobList');
+  if (!data.jobs || !data.jobs.length) { box.innerHTML = '<p style="color:var(--muted)">No .thr files stored yet.</p>'; return; }
+  box.innerHTML = data.jobs.map(j => `
+    <div class="job-row">
+      <div><strong>${j.name}</strong> <small style="color:var(--muted)">(${(j.size/1024).toFixed(1)} KB)</small></div>
+      <div class="row">
+        <button class="primary" onclick="runJob('${j.name}','sand')">Sand</button>
+        <button class="green" onclick="runJob('${j.name}','plotter')">Plot</button>
+        <button class="danger" onclick="delJob('${j.name}')">Del</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function runJob(name, mode) {
+  api('/api/run', {
+    file: name,
+    mode: mode,
+    maxRadius: mode === 'sand' ? 100 : 44,
+    feedMmS: +document.getElementById('cfgFeed').value
+  });
+}
+
+async function delJob(name) {
+  await api('/api/jobs?name=' + encodeURIComponent(name), null, 'DELETE');
+  refreshJobs();
+}
+
+function drawPolarCanvas() {
+  const cv = document.getElementById('polarCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
+  const R = W * 0.44;
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#242b38'; ctx.lineWidth = 1.5;
+  for (const k of [0.25, 0.5, 0.75, 1.0]) {
+    ctx.beginPath(); ctx.arc(cx, cy, R * k, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = '#3cc89666';
+  ctx.beginPath(); ctx.arc(cx, cy, R * (47.5 / 100.0), 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  if (previewPoints.length > 1) {
+    ctx.lineWidth = 1.8;
+    for (let i = 1; i < previewPoints.length; i++) {
+      const a = previewPoints[i - 1], b = previewPoints[i];
+      ctx.strokeStyle = b.penDown ? '#e89b3c' : '#5294ff44';
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a.th) * a.rho * R, cy - Math.sin(a.th) * a.rho * R);
+      ctx.lineTo(cx + Math.cos(b.th) * b.rho * R, cy - Math.sin(b.th) * b.rho * R);
+      ctx.stroke();
+    }
+  }
+
+  const normR = Math.max(-1, Math.min(1, (liveStatus.rMm || 0) / (liveStatus.maxRadiusMm || 100)));
+  const hx = cx + Math.cos(liveStatus.thetaRad || 0) * normR * R;
+  const hy = cy - Math.sin(liveStatus.thetaRad || 0) * normR * R;
+  ctx.fillStyle = liveStatus.mode === 'plotter' ? '#3cc896' : '#ffffff';
+  ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill();
+}
+
+function connectWs() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws.onmessage = (ev) => {
+    const d = JSON.parse(ev.data);
+    liveStatus = d;
+    const bm = document.getElementById('badgeMode');
+    bm.textContent = d.mode.toUpperCase();
+    bm.className = 'pill ' + d.mode;
+    const bs = document.getElementById('badgeState');
+    bs.textContent = d.state.toUpperCase();
+    const bd = document.getElementById('badgeDock');
+    bd.textContent = d.docked ? 'BRIDGE DOCKED' : 'UNDOCKED';
+    bd.className = 'pill ' + (d.docked ? 'ok' : '');
+
+    document.getElementById('btnPause').textContent = (d.state === 'paused') ? 'Resume' : 'Pause';
+    document.getElementById('mTheta').innerHTML = `${d.thetaDeg.toFixed(1)}&deg;`;
+    document.getElementById('mR').textContent = `${d.rMm.toFixed(1)} mm`;
+    document.getElementById('mServo').innerHTML = `${d.servoAngle}&deg; ${d.servoPower ? '5V ON' : 'CUT'}`;
+    document.getElementById('mFile').textContent = d.activeFile ? d.activeFile.replace('/jobs/','') : '-';
+    const pct = Math.round((d.progress || 0) * 100);
+    document.getElementById('mProg').textContent = pct + '%';
+    document.getElementById('progFill').style.width = pct + '%';
+    document.getElementById('mFs').textContent = Math.round(((d.fsTotalBytes - d.fsUsedBytes) || 0) / 1024) + ' KB';
+
+    document.getElementById('dotHTh').classList.toggle('on', !!d.halls?.theta);
+    document.getElementById('dotHSr').classList.toggle('on', !!d.halls?.sandR);
+    document.getElementById('dotHPr').classList.toggle('on', !!d.halls?.penR);
+    if (d.tmcComms) {
+      document.getElementById('dotTmc0').classList.toggle('on', !!d.tmcComms[0]);
+      document.getElementById('dotTmc1').classList.toggle('on', !!d.tmcComms[1]);
+      document.getElementById('dotTmc2').classList.toggle('on', !!d.tmcComms[2]);
+    }
+    document.getElementById('lblNet').value = `${d.ip || '--'} | I2C: ${(d.i2c || []).length}`;
+    if (d.lastError) bs.classList.add('warn'); else bs.classList.remove('warn');
+    drawPolarCanvas();
+  };
+  ws.onclose = () => setTimeout(connectWs, 1500);
+}
+
+generatePreview();
+connectWs();
+</script>
+</body>
+</html>
