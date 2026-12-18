@@ -6,94 +6,95 @@
 <title>Polar Plotter</title>
 <style>
   :root {
-    --bg: #0f1217;
-    --panel: #171b23;
-    --card: #1e2430;
-    --border: #2c3445;
-    --text: #eef1f7;
-    --muted: #8b95a7;
-    --accent: #e89b3c;
-    --accent2: #3cc896;
-    --danger: #e25555;
-    --blue: #5294ff;
+    --bg: #f3f3f1;
+    --panel: #ffffff;
+    --card: #f8f8f6;
+    --border: #d4d4cf;
+    --text: #222222;
+    --muted: #666662;
+    --accent: #333333;
+    --accent2: #2f6f4e;
+    --danger: #b83232;
   }
-  * { box-sizing: border-box; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
   header {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 10px;
+    padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 8px;
   }
-  .brand { font-weight: 700; font-size: 16px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
+  .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
   .pill {
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600;
     background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   }
-  .pill.sand { border-color: var(--accent); color: var(--accent); }
+  .pill.sand { border-color: #999; color: var(--text); }
   .pill.plotter { border-color: var(--accent2); color: var(--accent2); }
   .pill.ok { border-color: var(--accent2); color: var(--accent2); }
   .pill.warn { border-color: var(--danger); color: var(--danger); }
 
-  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   button {
-    cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text);
-    padding: 8px 13px; border-radius: 8px; font-weight: 600; font-size: 13px; transition: 0.15s;
+    cursor: pointer; border: 1px solid #b8b8b2; background: #ecece8; color: var(--text);
+    padding: 6px 10px; border-radius: 4px; font-weight: 600; font-size: 12px;
   }
-  button:hover { border-color: var(--muted); transform: translateY(-1px); }
-  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
-  button.green { background: var(--accent2); color: #111; border-color: var(--accent2); }
+  button:hover { background: #e2e2dc; }
+  button.primary { background: #333333; color: #fff; border-color: #333333; }
+  button.primary:hover { background: #222222; }
+  button.green { background: var(--accent2); color: #fff; border-color: var(--accent2); }
   button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .layout {
-    display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 16px;
-    padding: 16px; max-width: 1320px; margin: 0 auto;
+    display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 12px;
+    padding: 12px; max-width: 1160px; margin: 0 auto;
   }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 
   .panel {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 12px;
   }
   .canvas-wrap { position: relative; width: 100%; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; }
-  canvas { width: 100%; height: 100%; border-radius: 12px; background: #0b0d11; border: 1px solid var(--border); }
+  canvas { width: 100%; height: 100%; border-radius: 3px; background: #fafafa; border: 1px solid var(--border); }
 
   .telemetry-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px;
   }
-  .metric { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+  .metric { background: var(--card); border: 1px solid var(--border); border-radius: 3px; padding: 6px 8px; }
   .metric small { display: block; color: var(--muted); font-size: 11px; }
-  .metric strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .metric strong { font-size: 13px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 
-  .progress-bar { height: 7px; border-radius: 99px; background: var(--card); margin-top: 12px; overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.2s; }
+  .progress-bar { height: 6px; border-radius: 2px; background: #e5e5e0; margin-top: 10px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; width: 0%; background: var(--accent2); }
 
-  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-  .tab-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab-btn.active { background: #333333; border-color: #333333; color: #fff; }
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
 
   .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
-  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
   .field label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
   input, select {
-    background: var(--card); color: var(--text); border: 1px solid var(--border);
-    border-radius: 7px; padding: 7px 10px; font-size: 13px;
+    background: #fff; color: var(--text); border: 1px solid #c2c2bc;
+    border-radius: 3px; padding: 6px 8px; font-size: 13px;
   }
-  input[type="range"] { padding: 0; accent-color: var(--accent); }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  input[type="range"] { padding: 0; accent-color: #444; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .job-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: var(--card); border: 1px solid var(--border); padding: 9px 12px; border-radius: 9px; margin-bottom: 8px;
+    background: var(--card); border: 1px solid var(--border); padding: 7px 10px; border-radius: 3px; margin-bottom: 6px;
   }
   .jog-pad {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 280px; margin: 10px 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 260px; margin: 8px 0;
   }
-  .status-leds { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-  .led-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; background: #444; }
-  .led-dot.on { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+  .status-leds { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .led-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; background: #bbb; }
+  .led-dot.on { background: var(--accent2); }
   .toast {
-    position: fixed; bottom: 18px; right: 18px; background: var(--card); border: 1px solid var(--accent);
-    padding: 10px 14px; border-radius: 9px; display: none; z-index: 99; box-shadow: 0 8px 24px #0008;
+    position: fixed; bottom: 14px; right: 14px; background: #fff; border: 1px solid #666;
+    padding: 8px 12px; border-radius: 4px; display: none; z-index: 99;
   }
 </style>
 </head>
@@ -609,11 +610,11 @@ function drawPolarCanvas() {
   const R = W * 0.44;
   ctx.clearRect(0, 0, W, H);
 
-  ctx.strokeStyle = '#242b38'; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#dddddd'; ctx.lineWidth = 1.2;
   for (const k of [0.25, 0.5, 0.75, 1.0]) {
     ctx.beginPath(); ctx.arc(cx, cy, R * k, 0, Math.PI * 2); ctx.stroke();
   }
-  ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = '#3cc89666';
+  ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = '#2f6f4e88';
   ctx.beginPath(); ctx.arc(cx, cy, R * (47.5 / 100.0), 0, Math.PI * 2); ctx.stroke();
   ctx.restore();
 
@@ -621,7 +622,7 @@ function drawPolarCanvas() {
     ctx.lineWidth = 1.8;
     for (let i = 1; i < previewPoints.length; i++) {
       const a = previewPoints[i - 1], b = previewPoints[i];
-      ctx.strokeStyle = b.penDown ? '#e89b3c' : '#5294ff44';
+      ctx.strokeStyle = b.penDown ? '#222222' : '#99999966';
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a.th) * a.rho * R, cy - Math.sin(a.th) * a.rho * R);
       ctx.lineTo(cx + Math.cos(b.th) * b.rho * R, cy - Math.sin(b.th) * b.rho * R);
@@ -632,8 +633,8 @@ function drawPolarCanvas() {
   const normR = Math.max(-1, Math.min(1, (liveStatus.rMm || 0) / (liveStatus.maxRadiusMm || 100)));
   const hx = cx + Math.cos(liveStatus.thetaRad || 0) * normR * R;
   const hy = cy - Math.sin(liveStatus.thetaRad || 0) * normR * R;
-  ctx.fillStyle = liveStatus.mode === 'plotter' ? '#3cc896' : '#ffffff';
-  ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = liveStatus.mode === 'plotter' ? '#2f6f4e' : '#b83232';
+  ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2); ctx.fill();
 }
 
 function connectWs() {
