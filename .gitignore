@@ -1,6 +1,4 @@
-# Python & CadQuery
-__pycache__/
-*.py[cod]
+# Logs
 *.log
 
 # Large local hardware reference downloads & temp frames
