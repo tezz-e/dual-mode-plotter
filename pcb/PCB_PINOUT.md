@@ -2,7 +2,7 @@
 
 *MCU:* **`ESP32-S3-DevKitC-1` (N8R16, 44-pin 2×22, `22.86 mm` row pitch)**
 *Manufacturing:* **Robu.in Bare 2-Layer FR-4 PCB** (1.6 mm, 1 oz Cu, HASL, 100% Through-Hole hand-solderable w/ female Berg strips & JST-XH headers)
-*Board Size:* **`112 × 74 mm`** (4× M3 mounting holes at `(4, 4)`, `(108, 4)`, `(4, 70)`, `(108, 70)`)
+*Board Size:* **`144 × 86 mm`** (4× M3 mounting holes at `(5, 5)`, `(139, 5)`, `(5, 81)`, `(139, 81)` — CAD `X = ±67, Y = 64 & 140`)
 
 ---
 
@@ -44,12 +44,13 @@
 
 ---
 
-## 3. Connector & Edge Placement (`112 × 74 mm`)
-- **Rear Edge (`Y = 0` — faces outer housing wall):**
-  - `J_PD20V` (USB-C PD 20V trigger input at `X = 16 mm`)
-  - `J_DC24V` (24V DC barrel jack at `X = 36 mm`)
-  - `SW1`, `SW2`, `SW3` (`Home`, `Run/Pause`, `Mode` tactile buttons along `X = 52..68 mm` or accessible rear strip)
-  - `U_ESP32` (`ESP32-S3-DevKitC-1` at `X = 94 mm`, USB-C flush at `Y = 0`, Wi-Fi antenna overhanging / in copper-free keep-out!)
-- **Front / Internal Edge (`Y = 74` — faces motors & bridge):**
-  - `J_M1` (4-pin JST-XH), `J_M2` (4-pin JST-XH), `J_M3_PEN` (4-pin JST-XH)
-  - `J_SERVO_PEN` (3-pin `5V_SERVO, SIG, GND`), `J_HALL_THETA` (3-pin), `J_HALL_R` (3-pin), `J_HALL_PEN` (3-pin), `J_DOCK` (2-pin), `J_LED` (3-pin), `J_I2C` (4-pin)
+## 3. Connector & Edge Placement (`144 × 86 mm`, verified from `.kicad_pcb`)
+- **Rear Edge (`Y = 0` — faces outer housing alcove `Y = 145`):**
+  - `J1` (`PD_20V_Trigger` USB-C PD 20V decoy at `(20, 13)` → CAD `X = -52.0`)
+  - `J2` (`24V_5A_Barrel` CUI PJ-063AH horizontal jack at `(38, 2)` → CAD `X = -34.0`)
+  - `SW1`, `SW2`, `SW3` (`HOME`, `RUN_PAUSE`, `MODE` vertical `SW_PUSH_6mm` switches at `(52.75/64.75/76.75, 4.25)` → centers CAD `X = -16, -4, +8`, actuated from the rear via `3×` printed `29_Button_Lever` bell-cranks on an `M3` pivot pin!)
+  - `U1` (`ESP32-S3-DevKitC-1` at `(119, 40.5)` → CAD `X = +47.0`, USB-C at `Y = 0`, copper-free Wi-Fi antenna keep-out at `Y = 86` internal edge!)
+- **Front / Side Edges (internal facing motors & sensors):**
+  - Front (`Y = 80`): `J3` (`M1_THETA`), `J4` (`M2_SAND_R`), `J5` (`M3_PEN_R`), `J6` (`Z_SERVO`), `J7` (`WS2812B_RIM`)
+  - Left (`X = 5`): `J9` (`HALL_THETA`), `J10` (`HALL_SAND_R`), `J11` (`HALL_PEN_R`), `J12` (`DOCK_SW`)
+  - Right (`X = 137`): `J8` (`I2C_SPARE`)

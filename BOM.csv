@@ -18,5 +18,10 @@ Power,USB-C PD/QC 5-20V Decoy Trigger Module,1,109,109,Portable 20V USB-C input 
 Power,Mini MP1584 3A Buck Converter,1,49,49,Steps 20-24V down to 5V logic/servo,https://robu.in/product/mini-mp1584-dc-dc-3a-adjustable-buck-module-india/
 Sensors,A3144 Hall Effect Magnetic Sensor Module,3,29,87,Theta + Sand r + Pen r homing,https://robu.in/product/hall-magnetic-sensor-module/
 LEDs,WS2812B RGB Addressable LED Set,1,179,179,Sand-rim lighting,https://robu.in/product/ws2812b-rgb-addressable-led-module/
-PCB,Custom 2-Layer 112x74mm Bare Carrier PCB + Berg/JST Headers,1,1250,1250,Estimated Robu PCB + THT passives,
-Hardware,N52 15x5mm Magnets + 6-8mm Steel Ball + 2mm Acrylic Disc + M3/M5 Fasteners + PETG,1,850,850,Local / hardware store,
+PCB,Custom 2-Layer 144x86mm Bare Carrier PCB + Berg/JST Headers,1,1350,1350,Estimated Robu PCB + THT passives (actual Edge.Cuts 144x86mm),
+Linear_Pen_Z,60mm x 3mm Smooth Steel Guide Rod,2,45,90,V2 polar_coaster-style pen Z-sled rails (X=+-20 Y=-2),
+Linear_Pen_Z,LM3UU 3x7x10mm Linear Ball Bearing,4,35,140,Pen Z-sled guide bearings + 1x light 5mm OD spring,
+Linear_Sand_HW,M5 Eccentric Spacer (6.35mm) + M5 T-Nuts,4,25,100,2x eccentric spacers + T-nuts for 20x20 V-slot & end idlers,
+Hardware,N52 15x5mm Magnets (2) + 6mm Maxwell Balls (3) + 6-8mm/12mm Steel Ball + 2mm Acrylic Disc (288mm) + 150-200pc M3 SHCS Assortment (M3x6..14) + 100x M3 Nuts + 100x M3 Brass Inserts + 4x >=4mm Rubber Feet + M5/M8 Fasteners + M3x50mm Pivot Pin + 2x M3 Thumbscrews + Silicone + PETG,1,1180,1180,Local / hardware store (103 M3 screws for 36 splice straps + seams; Theta+Platter use 48 underside inserts; rubber feet clear Bottom M3 nuts),
+Shipping,Estimated shipping (Robu / Robocraze / local),1,300,300,Estimated combined domestic shipping,
+Total,Total (all parts + estimated shipping),,,9720,Sum of parts (9420 INR) + shipping (300 INR),
