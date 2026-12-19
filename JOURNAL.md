@@ -1,16 +1,16 @@
 ---
 title: "Dual plotter"
 github: "https://github.com/tezz-e/dual-mode-plotter/tree/main"
-description: "A desktop machine that draws with a pen on coasters and paper, or pushes a steel ball through baking soda using a magnet underneath. You swap the top tray to switch between the two."
+description: "A desktop polar plotter that switches between two beds on the same  base: a stationary  baking-soda sand dish driven magnetically from underneath, and a rotating coaster and paper platter with a removable pen bridge. It is supposed to be able to draw patterns with a pen or with a magnetic ball on sand/baking soda.."
 created_at: "2026-12-12"
 total_time: "17h 36m"
 ---
 
-# December 11, 2026: Outer enclosure block and sizing
+# December 11, 2026: Outer enclosure block  and sizing
 
-I blocked out the outer tub first so I could tell how much space everything inside would get. It's round, a little wider than the sand dish, and thick enough to feel solid.
+roughed out the outer shell first so I'd know how much room I have for all the guts later. It's basically a round tub a bit wider than the sand area, with sturdy walls.
 
-Instead of one big print, I split the body into a lower shell, a top rim, and a flat bottom lid that bolts on. That lets me reach the motors and wires from underneath later. The rim has a small ledge for the sand tray and two side notches so I can lift the trays out with my fingers.
+Rather than printing one giant piece, I split it into a bottom half, a top ring, and a flat lid on the underside that bolts on. That way I can still get to the motors and wiring from below once it's all closed up. The top ring has a small ledge to hold the sand tray, plus two little cutouts on opposite sides so I can get my fingers in to lift the trays out.
 
 ![](https://fabricate.hackclub-assets.com/959bb3705172479055d3c5969452e33aede5a04bbc49f25d9188b3defe52c071/image-png/preview_outer_rear.png)
 ![](https://fabricate.hackclub-assets.com/deb6071e5790faa7bf2fdbf66a3ce3a88022b6b87d69685753f1636d5d20a157/image-png/preview_outer_structure.png)
@@ -19,24 +19,26 @@ Instead of one big print, I split the body into a lower shell, a top rim, and a 
 
 # December 12, 2026: Motor decks and turntable carrier
 
-I fitted the motor shelves and the spinning plate inside the tub today.
+got the motor shelves and the spinning plate fitted inside the main body today.
 
-Both motors stay bolted down underneath and turn the top through belts. That way no wires spin around or get tangled.
+I kept both motors bolted down underneath and linked them with belts instead of putting a motor on the spinning plate itself. That way I don't have to deal with wires twisting up while it turns.
 
-One motor shaft bumped the bottom of the plate, so I moved that shelf down a bit. I also put bearings near the middle to keep the plate centered, with a little slot to nudge one snug, and a few more around the outer wall so it doesn't wobble.
+One of the motor shafts was poking the bottom of the spinning plate, so I dropped that shelf down a little to give it room. I also tucked three little bearings around the middle to keep it centered, with one on a slot so I can nudge it tight, and put three more out near the wall so the edge doesn't tip.
 
 ![](https://fabricate.hackclub-assets.com/4b3e6d867625095869d50b997b66b6faf231fec5b8d3f549b66271b9eaa473a8/image-png/preview_coaxial_internals.png)
 ![](https://fabricate.hackclub-assets.com/3409e9ce3da366da19ff8417b90b5d0d005f180c10452800303028079302abcb/image-png/preview_turntable_seated.png)
 
 **Total time spent: 3h 12m**
 
-# December 13, 2026: Moving arm and swappable trays
+# December 13, 2026: V-slot sand gantry and swappable beds
 
-I finished the sliding magnet arm and both top trays today.
+finished the moving arm and both top trays today.
 
-The rail is aluminum with plastic wheels so the magnet doesn't grab its own track. The belt pulls from both sides, and I pushed the rail forward a little so the wheels clear the middle parts.
+I went with aluminum and plastic wheels instead of steel so the magnets underneath don't clamp onto the track. The belt pulls from both sides now so it stops trying to bend the pins.
 
-The sand tray sits just above the magnets on a thin sheet of clear plastic. To switch to pen drawing, I lift that tray off and drop the coaster plate in. There's a small plug for the middle spot when I want a flat surface.
+I had to shove the rail further forward because the wheels kept bumping into the middle spinning bits, and I dropped the seam on the case a little so everything clears the outer edge.
+
+For the top, the sand dish hovers just above the magnets on a thin sheet of clear plastic. When I want to switch to drawing mode, I lift that tray off and drop the coaster plate in. There's a little plug for the middle if I just want a flat surface.
 
 ![](https://fabricate.hackclub-assets.com/d80b5886fd3fe05ceae7dc13286c67c96b3e0c953ccd33013335c00098257343/image-png/preview_sand_vslot_gantry.png)
 ![](https://fabricate.hackclub-assets.com/fb9a6e63adc25a6f7f6ca3d25e8d9bd06a0ee4f2b6906ab1dd9618c9a00b5527/image-png/preview_coaster_platter.png)
@@ -44,29 +46,29 @@ The sand tray sits just above the magnets on a thin sheet of clear plastic. To s
 
 **Total time spent: 3h 12m**
 
-# December 14, 2026: Finished the CAD design
+# December 14, 2026: finished the cad design
 
-I wrapped up the lift-off pen bridge and the back panel of the base.
+got the removable pen bridge and the back wall of the base done
 
-The bridge sits on three small steel balls inside grooves on the rim, with a tiny switch beside one groove so the machine knows when it's on. Checking real motor and servo shapes showed two bumps. The left bridge motor sat too far back to reach the belt, so I slid it forward. The pen lift servo hit a rail on the side, so I moved it to the front. Now it turns a small cam that lifts the pen up and lets gravity set it back down on uneven coasters.
+the bridge sits on three 6 mm steel balls in V-grooves on the top rim, with a microswitch pocket next to one groove so the controller knows when it's mounted. Checking the real NEMA 17 and MG90S models turned up a couple of fit issues. On the left bridge tower, the motor plate sat too far back for a 24 mm shaft to reach the belt, so I shifted it closer to the belt side. Side-mounting the MG90S also ran into the upper 8 mm rod, which went away once I moved the servo onto a front bracket. Now it spins a 4 to 8 mm spiral cam under the top lip of the pen sled for around 3 mm of lift. Letting gravity hold the pen down keeps it from binding on uneven coasters, and a notch in the side of the sled stops the cam from rubbing through its swing.
 
-On the back of the base, I cut openings for power, USB, buttons, and air vents over the electronics.
+On the lower barrel I cut out the flat rear panel for the USB-C ports and barrel jack, along with the button holes and a vented dust cover over the electronics bay.
 
 ![](https://fabricate.hackclub-assets.com/e30bedbde28b2956ef61324dca0d9aa3a1715c0fa8e14635f12c742e808ac154/image-png/withfullfinal.png)
 
 **Total time spent: 3h**
 
-# December 16, 2026: Carrier PCB
+# December 16, 2026: carrier pcb
 
-I laid out a simple circuit board in KiCad so the main board, motor drivers, and power parts plug into one spot instead of a mess of loose wires. Both power plugs and the three buttons sit along the back edge to line up with the cutouts on the base.
+made a 2-layer carrier PCB in KiCad to hold the ESP32-S3 DevKitC, three TMC2208 drivers, a 5V buck module, and headers for the motors, Hall sensors, servo, and LEDs. Added both a 20V USB-C PD input and a 24V barrel jack with diodes on the back edge along with the three buttons, lined up with the cutouts on the base.
 
 ![](https://fabricate.hackclub-assets.com/e50cfe00a7312a382cbbe9645d13bae47eb5b5fde0b122e6a2fb8eb12dff1ab6/image-png/pcb_top_3d.png)
 
 **Total time spent: 1h 12m**
 
-# December 18, 2026: UI and firmware
+# December 18, 2026: ui and firmware 
 
-I wrote the code that runs the motors, homing sensors, pen lift, and lights. It can trace pattern files and hosts a plain web page over Wi-Fi so I can upload drawings and move it from a phone or laptop.
+Set up the pins for the three TMC2208 drivers, Hall sensors, servo cam, buttons, and rim LEDs, and got a polar motion loop compiling with homing and .thr playback also added a plain local web page on LittleFS for uploading patterns or SVGs and jogging the axes over Wi-F
 
 ![](https://fabricate.hackclub-assets.com/aefdd0897f2986f7eb44800266bae633832e449d442911a3b92c5b8fc0f2820c/image-png/preview_web_ui.png)
 
